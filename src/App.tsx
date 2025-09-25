@@ -8,6 +8,7 @@ import Creations from "./pages/Creations";
 import NotFound from "./pages/NotFound";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
+import Account from "./pages/Account";
 import { AuthProvider } from "./contexts/AuthContext";
 
 const queryClient = new QueryClient();
@@ -23,6 +24,7 @@ const App = () => (
             <Route element={<Layout />}>
               <Route path="/" element={<Landing />} />
               <Route path="/creations" element={<Creations />} />
+              <Route path="/account" element={<Account />} />
             </Route>
             <Route path="/login" element={<Login />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
