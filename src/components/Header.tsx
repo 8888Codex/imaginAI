@@ -1,11 +1,25 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Bell } from "lucide-react";
+import { Bell, LogOut } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const Header = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const isCreationsPage = location.pathname === "/creations";
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/');
+  };
 
   return (
     <header className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -36,18 +50,28 @@ const Header = () => {
           )}
         </nav>
         <div className="flex items-center space-x-4">
-          {isCreationsPage ? (
+          {user ? (
             <>
               <Button variant="ghost" size="icon">
                 <Bell className="h-6 w-6 text-gray-300" />
               </Button>
-              <Avatar>
-                <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026024d" alt="User" />
-                <AvatarFallback>U</AvatarFallback>
-              </Avatar>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Avatar className="cursor-pointer">
+                    <AvatarImage src={user.user_metadata.avatar_url} />
+                    <AvatarFallback>{user.email?.charAt(0).toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Sair</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           ) : (
-            <Button>Entrar</Button>
+            <Button onClick={() => navigate('/login')}>Entrar</Button>
           )}
         </div>
       </div>
