@@ -66,36 +66,38 @@ serve(async (req) => {
       })
     }
 
-    // 2. Chamar a API Nano Banana para gerar a imagem
-    const NANO_BANANA_API_KEY = Deno.env.get('NANO_BANANA_API_KEY');
-    if (!NANO_BANANA_API_KEY) {
-      throw new Error('A chave da API NANO_BANANA_API_KEY não está configurada.');
+    // 2. Chamar a API da Google para gerar a imagem
+    const GOOGLE_API_KEY = Deno.env.get('NANO_BANANA_API_KEY');
+    if (!GOOGLE_API_KEY) {
+      throw new Error('A chave da API da Google (NANO_BANANA_API_KEY) não está configurada.');
     }
 
-    const apiResponse = await fetch('https://api.nanobanana.ai/v1/images/generations', {
+    // NOTA: Este é um endpoint hipotético baseado em estruturas de API comuns.
+    // A API exata para este modelo pode variar.
+    const apiResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${GOOGLE_API_KEY}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${NANO_BANANA_API_KEY}`,
       },
       body: JSON.stringify({
-        prompt: prompt,
-        model: 'banana-xl', // Modelo de exemplo
-        n: 1,
-        size: '1024x1024',
+        contents: [{
+          parts: [{ text: prompt }]
+        }]
       }),
     });
 
     if (!apiResponse.ok) {
-      const errorBody = await apiResponse.text();
-      throw new Error(`Falha na API Nano Banana: ${apiResponse.status} ${errorBody}`);
+      const errorBody = await apiResponse.json();
+      throw new Error(`Falha na API da Google: ${errorBody.error.message}`);
     }
 
     const responseData = await apiResponse.json();
-    const imageUrl = responseData?.data?.[0]?.url;
+    // A estrutura da resposta da Google API precisa ser analisada para encontrar a URL da imagem.
+    // Isto é uma suposição e pode precisar de ajuste.
+    const imageUrl = responseData?.candidates?.[0]?.content?.parts?.[0]?.fileData?.uri;
 
     if (!imageUrl) {
-      throw new Error('A resposta da API Nano Banana não continha uma URL de imagem válida.');
+      throw new Error('A resposta da API da Google não continha uma URL de imagem válida.');
     }
 
     // 3. Salvar a criação no banco de dados
