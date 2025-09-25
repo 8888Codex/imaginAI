@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts"
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -6,14 +7,38 @@ const corsHeaders = {
 }
 
 serve(async (req) => {
-  // Lida com a requisição CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
 
   try {
-    const { prompt } = await req.json()
+    // Pega o token de autenticação do usuário do cabeçalho
+    const authHeader = req.headers.get('Authorization')
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Nenhum token de autorização fornecido.' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    const jwt = authHeader.replace('Bearer ', '')
 
+    // Cria um cliente Supabase autenticado com o token do usuário
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      { global: { headers: { Authorization: `Bearer ${jwt}` } } }
+    )
+
+    // Pega o usuário da sessão para obter o ID
+    const { data: { user } } = await supabaseClient.auth.getUser(jwt)
+    if (!user) {
+      return new Response(JSON.stringify({ error: 'Usuário não autenticado.' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
+    const { prompt } = await req.json()
     if (!prompt) {
       return new Response(JSON.stringify({ error: "O prompt é obrigatório" }), {
         status: 400,
@@ -21,15 +46,22 @@ serve(async (req) => {
       })
     }
 
-    // --- SIMULAÇÃO DE CHAMADA DE API ---
-    // A URL da API "nano banana" era um placeholder e estava causando o erro.
-    // Para desbloquear o desenvolvimento, estou simulando uma resposta bem-sucedida.
-    // Quando você tiver a URL real da API, você pode substituir este bloco
-    // pelo código de chamada `fetch` que estava aqui antes.
-    
-    // Usando o prompt para gerar uma imagem única do picsum.photos
-    const seed = encodeURIComponent(prompt.trim().slice(0, 20)); // Cria uma "seed" a partir do prompt
+    // Simulação da geração de imagem
+    const seed = encodeURIComponent(prompt.trim().slice(0, 20) + user.id);
     const imageUrl = `https://picsum.photos/seed/${seed}/800`;
+
+    // Salva a criação no banco de dados
+    const { error: insertError } = await supabaseClient
+      .from('creations')
+      .insert({
+        user_id: user.id,
+        prompt: prompt,
+        image_url: imageUrl,
+      })
+
+    if (insertError) {
+      throw insertError
+    }
 
     return new Response(JSON.stringify({ imageUrl }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

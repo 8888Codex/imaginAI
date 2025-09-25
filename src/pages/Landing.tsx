@@ -5,6 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { showError, showSuccess } from "@/utils/toast";
 import { Loader2 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const recentExamples = [
   'https://picsum.photos/seed/dyad1/800',
@@ -16,11 +18,19 @@ const recentExamples = [
 ];
 
 const Landing = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [prompt, setPrompt] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
 
   const handleGenerateImage = async () => {
+    if (!user) {
+      showError("Você precisa estar logado para gerar imagens.");
+      navigate('/login');
+      return;
+    }
+
     if (!prompt.trim()) {
       showError("Por favor, insira uma descrição para gerar a imagem.");
       return;
@@ -99,7 +109,7 @@ const Landing = () => {
             <Card key={index} className="overflow-hidden border-gray-800 bg-transparent rounded-lg">
               <CardContent className="p-0">
                 <img src={src} alt={`Exemplo ${index + 1}`} className="w-full h-full object-cover aspect-square rounded-lg" />
-              </CardContent>
+              </C</CardContent>
             </Card>
           ))}
         </div>
