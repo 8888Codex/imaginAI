@@ -15,7 +15,6 @@ const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
-  const isCreationsPage = location.pathname === "/creations";
 
   const handleSignOut = async () => {
     await signOut();
@@ -29,26 +28,13 @@ const Header = () => {
           <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M16 0L32 16L16 32L0 16L16 0Z" fill="#4F46E5"/>
           </svg>
-          <span className="text-2xl font-bold text-white">
-            {isCreationsPage ? "Imaginify" : "ImaginAI"}
-          </span>
+          <span className="text-2xl font-bold text-white">ImaginAI</span>
         </Link>
         <nav className="hidden md:flex items-center space-x-8">
-          {isCreationsPage ? (
-            <>
-              <Link to="/" className="text-gray-300 hover:text-white">Início</Link>
-              <Link to="#" className="text-gray-300 hover:text-white">Explorar</Link>
-              <Link to="/creations" className="text-white font-semibold">Criar</Link>
-            </>
-          ) : (
-            <>
-              <Link to="/" className="text-gray-300 hover:text-white">Início</Link>
-              <Link to="#" className="text-gray-300 hover:text-white">Planos</Link>
-              <Link to="#" className="text-gray-300 hover:text-white">API</Link>
-              <Link to="#" className="text-gray-300 hover:text-white">Comunidade</Link>
-              <Link to="#" className="text-gray-300 hover:text-white">Ajuda</Link>
-            </>
-          )}
+          <Link to="/" className={`text-gray-300 hover:text-white ${location.pathname === '/' ? 'font-semibold text-white' : ''}`}>Início</Link>
+          {user && <Link to="/creations" className={`text-gray-300 hover:text-white ${location.pathname === '/creations' ? 'font-semibold text-white' : ''}`}>Minhas Criações</Link>}
+          <Link to="#" className="text-gray-300 hover:text-white">Planos</Link>
+          <Link to="#" className="text-gray-300 hover:text-white">Comunidade</Link>
         </nav>
         <div className="flex items-center space-x-4">
           {user ? (
