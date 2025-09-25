@@ -7,7 +7,7 @@ import { showError, showSuccess } from "@/utils/toast";
 import { Loader2 } from "lucide-react";
 
 const recentExamples = [
-  "https://images.unsplash.com/photo-1679678691006-4a8c484c8a6f?q=80&w=800",
+  "https://storage.googleapis.com/pai-images/0041a1a8506244a1b38a79b6d7417a8a.jpeg",
   "https://images.unsplash.com/photo-1557098922-4701f442445b?q=80&w=800",
   "https://images.unsplash.com/photo-1501862702358-a86b8293f125?q=80&w=800",
   "https://images.unsplash.com/photo-1629579912221-2d0558b07108?q=80&w=800",
