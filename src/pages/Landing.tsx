@@ -50,11 +50,23 @@ const Landing = () => {
       });
 
       if (error) {
-        // Captura o erro específico de falta de créditos
+        let detailedError = error.message;
+        // Tenta extrair a mensagem de erro específica do corpo da resposta da função
+        if (error.context && typeof error.context.json === 'function') {
+          try {
+            const errorJson = await error.context.json();
+            if (errorJson.error) {
+              detailedError = errorJson.error;
+            }
+          } catch (e) {
+            // Ignora se a análise falhar, mantém a mensagem original
+          }
+        }
+        
         if (error.context?.status === 402) {
           throw new Error("Você não tem créditos suficientes.");
         }
-        throw new Error(error.message);
+        throw new Error(detailedError);
       }
       
       if (data.error) {
@@ -114,7 +126,7 @@ const Landing = () => {
 
       <div className="mt-24">
         <h2 className="text-3xl font-bold text-white mb-8">Exemplos recentes</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 md-grid-cols-3 lg:grid-cols-6 gap-4">
           {recentExamples.map((src, index) => (
             <Card key={index} className="overflow-hidden border-gray-800 bg-transparent rounded-lg">
               <CardContent className="p-0">
