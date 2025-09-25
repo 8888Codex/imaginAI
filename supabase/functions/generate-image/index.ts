@@ -67,9 +67,9 @@ serve(async (req) => {
     }
 
     // 2. Chamar a API da Google para gerar a imagem
-    const GOOGLE_API_KEY = Deno.env.get('NANO_BANANA_API_KEY');
+    const GOOGLE_API_KEY = Deno.env.get('GEMINI_API_KEY');
     if (!GOOGLE_API_KEY) {
-      throw new Error('A chave da API da Google (NANO_BANANA_API_KEY) não está configurada.');
+      throw new Error('A chave da API da Google (GEMINI_API_KEY) não está configurada.');
     }
 
     // NOTA: Este é um endpoint hipotético baseado em estruturas de API comuns.
