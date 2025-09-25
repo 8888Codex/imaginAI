@@ -109,7 +109,7 @@ const Landing = () => {
             <Card key={index} className="overflow-hidden border-gray-800 bg-transparent rounded-lg">
               <CardContent className="p-0">
                 <img src={src} alt={`Exemplo ${index + 1}`} className="w-full h-full object-cover aspect-square rounded-lg" />
-              </C</CardContent>
+              </CardContent>
             </Card>
           ))}
         </div>
