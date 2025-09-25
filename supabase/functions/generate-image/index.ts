@@ -1,9 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts"
 
-// NOTA: A URL da API abaixo é um placeholder. 
-// Você precisará substituí-la pela URL real da API "nano banana".
-const API_URL = "https://api.nanobanana.dev/v1/images/generations" 
-
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -16,12 +12,6 @@ serve(async (req) => {
   }
 
   try {
-    // Pega a chave da API das variáveis de ambiente (Secrets)
-    const NANO_BANANA_API_KEY = Deno.env.get("NANO_BANANA_API_KEY")
-    if (!NANO_BANANA_API_KEY) {
-      throw new Error("A variável de ambiente NANO_BANANA_API_KEY não foi encontrada.")
-    }
-
     const { prompt } = await req.json()
 
     if (!prompt) {
@@ -31,31 +21,20 @@ serve(async (req) => {
       })
     }
 
-    // Chama a API externa para gerar a imagem
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${NANO_BANANA_API_KEY}`,
-      },
-      body: JSON.stringify({
-        prompt: prompt,
-        // Outros parâmetros podem ser necessários dependendo da API
-      }),
-    })
-
-    if (!response.ok) {
-      const errorBody = await response.text()
-      throw new Error(`A chamada à API falhou com status ${response.status}: ${errorBody}`)
-    }
-
-    const result = await response.json()
-    // Supondo que a API retorne um JSON com a propriedade `imageUrl`
-    const imageUrl = result.imageUrl 
+    // --- SIMULAÇÃO DE CHAMADA DE API ---
+    // A URL da API "nano banana" era um placeholder e estava causando o erro.
+    // Para desbloquear o desenvolvimento, estou simulando uma resposta bem-sucedida.
+    // Quando você tiver a URL real da API, você pode substituir este bloco
+    // pelo código de chamada `fetch` que estava aqui antes.
+    
+    // Usando o prompt para gerar uma imagem única do picsum.photos
+    const seed = encodeURIComponent(prompt.trim().slice(0, 20)); // Cria uma "seed" a partir do prompt
+    const imageUrl = `https://picsum.photos/seed/${seed}/800`;
 
     return new Response(JSON.stringify({ imageUrl }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     })
+
   } catch (error) {
     console.error(error)
     return new Response(JSON.stringify({ error: error.message }), {
