@@ -21,7 +21,6 @@ serve(async (req) => {
     }
     const jwt = authHeader.replace('Bearer ', '')
 
-    // Cliente Supabase com permissões do usuário
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? '',
@@ -36,7 +35,6 @@ serve(async (req) => {
       })
     }
 
-    // Cliente Supabase com permissões de administrador para bypass RLS
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -55,7 +53,7 @@ serve(async (req) => {
 
     if (profile.credits <= 0) {
       return new Response(JSON.stringify({ error: 'Você não tem créditos suficientes.' }), {
-        status: 402, // Payment Required
+        status: 402,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
@@ -68,9 +66,37 @@ serve(async (req) => {
       })
     }
 
-    // 2. Gerar imagem (simulação)
-    const seed = encodeURIComponent(prompt.trim().slice(0, 20) + user.id);
-    const imageUrl = `https://picsum.photos/seed/${seed}/800`;
+    // 2. Chamar a API Nano Banana para gerar a imagem
+    const NANO_BANANA_API_KEY = Deno.env.get('NANO_BANANA_API_KEY');
+    if (!NANO_BANANA_API_KEY) {
+      throw new Error('A chave da API NANO_BANANA_API_KEY não está configurada.');
+    }
+
+    const apiResponse = await fetch('https://api.nanobanana.ai/v1/images/generations', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${NANO_BANANA_API_KEY}`,
+      },
+      body: JSON.stringify({
+        prompt: prompt,
+        model: 'banana-xl', // Modelo de exemplo
+        n: 1,
+        size: '1024x1024',
+      }),
+    });
+
+    if (!apiResponse.ok) {
+      const errorBody = await apiResponse.text();
+      throw new Error(`Falha na API Nano Banana: ${apiResponse.status} ${errorBody}`);
+    }
+
+    const responseData = await apiResponse.json();
+    const imageUrl = responseData?.data?.[0]?.url;
+
+    if (!imageUrl) {
+      throw new Error('A resposta da API Nano Banana não continha uma URL de imagem válida.');
+    }
 
     // 3. Salvar a criação no banco de dados
     const { error: insertError } = await supabaseClient
