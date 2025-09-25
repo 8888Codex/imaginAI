@@ -18,7 +18,7 @@ const recentExamples = [
 ];
 
 const Landing = () => {
-  const { user } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const [prompt, setPrompt] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -28,6 +28,11 @@ const Landing = () => {
     if (!user) {
       showError("Você precisa estar logado para gerar imagens.");
       navigate('/login');
+      return;
+    }
+
+    if (profile && profile.credits !== null && profile.credits <= 0) {
+      showError("Você não tem créditos suficientes para gerar uma imagem.");
       return;
     }
 
@@ -45,6 +50,10 @@ const Landing = () => {
       });
 
       if (error) {
+        // Captura o erro específico de falta de créditos
+        if (error.context?.status === 402) {
+          throw new Error("Você não tem créditos suficientes.");
+        }
         throw new Error(error.message);
       }
       
@@ -54,6 +63,7 @@ const Landing = () => {
 
       setGeneratedImage(data.imageUrl);
       showSuccess("Sua imagem foi gerada com sucesso!");
+      refreshProfile(); // Atualiza o saldo de créditos na UI
 
     } catch (error) {
       console.error("Falha ao gerar imagem:", error);

@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Bell, LogOut, User as UserIcon } from "lucide-react";
+import { Bell, LogOut, User as UserIcon, Sparkles } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   DropdownMenu,
@@ -14,7 +14,7 @@ import {
 const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user, profile, signOut } = useAuth();
 
   const handleSignOut = async () => {
     await signOut();
@@ -39,13 +39,19 @@ const Header = () => {
         <div className="flex items-center space-x-4">
           {user ? (
             <>
+              {profile && (
+                <div className="flex items-center space-x-2 bg-gray-800/50 px-3 py-1.5 rounded-full">
+                  <Sparkles className="h-4 w-4 text-yellow-400" />
+                  <span className="text-white font-semibold">{profile.credits}</span>
+                </div>
+              )}
               <Button variant="ghost" size="icon">
                 <Bell className="h-6 w-6 text-gray-300" />
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Avatar className="cursor-pointer">
-                    <AvatarImage src={user.user_metadata.avatar_url} />
+                    <AvatarImage src={profile?.avatar_url || user.user_metadata.avatar_url} />
                     <AvatarFallback>{user.email?.charAt(0).toUpperCase()}</AvatarFallback>
                   </Avatar>
                 </DropdownMenuTrigger>
@@ -69,6 +75,3 @@ const Header = () => {
       </div>
     </header>
   );
-};
-
-export default Header;
