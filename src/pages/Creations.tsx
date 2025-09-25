@@ -2,15 +2,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sparkles, Share2 } from "lucide-react";
 
-const placeholderSvg = (color: string) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'%3E%3Crect width='800' height='800' fill='%23${color}'/%3E%3C/svg%3E`;
-
 const userCreations = [
-  placeholderSvg('4B5563'),
-  placeholderSvg('52525B'),
-  placeholderSvg('3F3F46'),
-  placeholderSvg('71717A'),
-  placeholderSvg('27272A'),
-  placeholderSvg('A1A1AA'),
+  'https://picsum.photos/seed/creation1/800',
+  'https://picsum.photos/seed/creation2/800',
+  'https://picsum.photos/seed/creation3/800',
+  'https://picsum.photos/seed/creation4/800',
+  'https://picsum.photos/seed/creation5/800',
+  'https://picsum.photos/seed/creation6/800',
 ];
 
 const Creations = () => {

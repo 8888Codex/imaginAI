@@ -6,15 +6,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { showError, showSuccess } from "@/utils/toast";
 import { Loader2 } from "lucide-react";
 
-const placeholderSvg = (color: string) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'%3E%3Crect width='800' height='800' fill='%23${color}'/%3E%3C/svg%3E`;
-
 const recentExamples = [
-  placeholderSvg('4F46E5'),
-  placeholderSvg('3B82F6'),
-  placeholderSvg('10B981'),
-  placeholderSvg('F59E0B'),
-  placeholderSvg('EF4444'),
-  placeholderSvg('8B5CF6'),
+  'https://picsum.photos/seed/dyad1/800',
+  'https://picsum.photos/seed/dyad2/800',
+  'https://picsum.photos/seed/dyad3/800',
+  'https://picsum.photos/seed/dyad4/800',
+  'https://picsum.photos/seed/dyad5/800',
+  'https://picsum.photos/seed/dyad6/800',
 ];
 
 const Landing = () => {
